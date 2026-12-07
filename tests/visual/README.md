@@ -12,7 +12,7 @@ The visual checker protects seven high-risk Storybook surfaces instead of snapsh
 
 ## Pull request workflow
 
-GitHub Actions builds the pull request base SHA in a temporary worktree and captures expected images into the runner temporary directory. It then compares the already-built pull request Storybook against those images on the same machine.
+GitHub Actions restores the expected images from an exact cache key for the pull request base SHA, runner image, Chrome and Bun versions, capture script, and dependency lockfile. On a miss it builds the base SHA in a temporary worktree, captures the images with the current checker, and saves them only after all seven captures succeed. Both paths compare the already-built pull request Storybook with the expected images.
 
 No PNG baseline is committed. An intentional visual change becomes the next base automatically after merge, while an accidental change produces `expected.png`, `actual.png`, `diff.png`, and `failure.txt` in the `targeted-visual-regression-report` artifact.
 
@@ -49,4 +49,4 @@ node scripts/check-visual-regressions.mjs \
   --snapshot-root /tmp/zdp-visual-baseline
 ```
 
-Animations, transitions, smooth scrolling, and caret rendering are disabled. The browser context fixes viewport, device scale, locale, timezone, color scheme, and reduced-motion preference. Korean rendering uses a pinned Noto Sans KR stylesheet before capture.
+Animations, transitions, smooth scrolling, and caret rendering are disabled. The browser context fixes viewport, device scale, locale, timezone, color scheme, and reduced-motion preference. The checker serves the locked Noto Sans KR development dependency locally and blocks external browser requests. Run a frozen dependency install before capturing.

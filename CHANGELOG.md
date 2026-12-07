@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.68.0
+
+- Reuse Storybook visual baselines for the same pull request base and capture them with a locally served Korean test font.
+- Verify granular CSS adoption in the Astro and SvelteKit starters.
+
 ## 0.67.4
 
 - Keep Accordion trigger and panel IDs distinct when item keys differ only by trailing whitespace.

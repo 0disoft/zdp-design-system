@@ -142,7 +142,7 @@ jobs:
               esac
 
               case "$path" in
-                scripts/check-storybook*|scripts/storybook-contracts/*|scripts/browser/render-brand-mark.mjs)
+                scripts/check-storybook*|scripts/check-visual-regressions.mjs|scripts/storybook-contracts/*|scripts/browser/render-brand-mark.mjs)
                   storybook=true
                   ;;
               esac
@@ -330,9 +330,25 @@ jobs:
         env:
           ZDP_STORYBOOK_DIR: storybook-static
         run: bun run a11y:runtime:check
-      - name: Check targeted visual regressions against PR base
+      - name: Identify the visual snapshot environment
         if: github.event_name == 'pull_request'
-        id: visual
+        id: visual-environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser="$(google-chrome --product-version)"
+          printf 'fingerprint=%s\n' "$(printf '%s\n' "${ImageOS:?}" "${ImageVersion:?}" "$browser" "$BUN_VERSION" | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Restore exact PR base visual snapshots
+        if: github.event_name == 'pull_request'
+        id: visual-cache
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/zdp-visual-baseline
+          key: visual-baseline-v1-${{ github.event.pull_request.base.sha }}-${{ steps.visual-environment.outputs.fingerprint }}-${{ hashFiles('scripts/check-visual-regressions.mjs', 'bun.lock') }}
+      - name: Capture PR base visual snapshots on a cache miss
+        if: github.event_name == 'pull_request' && steps.visual-cache.outputs.cache-hit != 'true'
+        id: visual-baseline
         continue-on-error: true
         env:
           ZDP_VISUAL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -340,9 +356,6 @@ jobs:
           set -euo pipefail
 
           base_worktree="${RUNNER_TEMP}/zdp-visual-base"
-          baseline_root="${RUNNER_TEMP}/zdp-visual-baseline"
-          rm -rf "$base_worktree" "$baseline_root"
-
           cleanup() {
             git worktree remove --force "$base_worktree" >/dev/null 2>&1 || true
           }
@@ -350,7 +363,6 @@ jobs:
 
           git fetch --no-tags --depth=1 origin "$ZDP_VISUAL_BASE_SHA"
           git worktree add --detach "$base_worktree" "$ZDP_VISUAL_BASE_SHA"
-
           (
             cd "$base_worktree"
             bun install --frozen-lockfile
@@ -360,14 +372,27 @@ jobs:
           node scripts/check-visual-regressions.mjs \
             --update \
             --storybook-root "$base_worktree/storybook-static" \
-            --snapshot-root "$baseline_root"
+            --snapshot-root "${RUNNER_TEMP}/zdp-visual-baseline"
+      - name: Save completed PR base visual snapshots
+        if: github.event_name == 'pull_request' && steps.visual-cache.outcome == 'success' && steps.visual-baseline.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/zdp-visual-baseline
+          key: ${{ steps.visual-cache.outputs.cache-primary-key }}
+      - name: Check targeted visual regressions against PR base
+        if: github.event_name == 'pull_request' && (steps.visual-cache.outputs.cache-hit == 'true' || steps.visual-baseline.outcome == 'success')
+        id: visual
+        continue-on-error: true
+        run: |
+          set -euo pipefail
 
           node scripts/check-visual-regressions.mjs \
             --storybook-root "$GITHUB_WORKSPACE/storybook-static" \
-            --snapshot-root "$baseline_root"
+            --snapshot-root "${RUNNER_TEMP}/zdp-visual-baseline"
 
       - name: Upload targeted visual regression report
-        if: always() && github.event_name == 'pull_request' && steps.visual.outcome == 'failure'
+        if: always() && github.event_name == 'pull_request' && (steps.visual.outcome == 'failure' || steps.visual-baseline.outcome == 'failure')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: targeted-visual-regression-report
@@ -376,8 +401,8 @@ jobs:
           retention-days: 7
 
       - name: Report advisory visual regression result
-        if: always() && github.event_name == 'pull_request' && steps.visual.outcome == 'failure'
-        run: echo "::warning::Targeted visual regression differences were detected. Review the uploaded artifact before merge."
+        if: always() && github.event_name == 'pull_request' && (steps.visual.outcome == 'failure' || steps.visual-baseline.outcome == 'failure')
+        run: echo "::warning::Targeted visual regression capture or comparison failed. Review the logs and any uploaded artifact before merge."
 
       - name: Upload Storybook Pages artifact
         if: >-

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { extname, join, resolve, sep } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const root = process.cwd();
@@ -12,9 +13,8 @@ const reportRoot = readPathOption('--report-root', 'reports/visual-regression');
 const pixelThreshold = 20;
 const maxChangedPixelRatio = 0.001;
 const formStory = 'design-system-components-form-controls--states';
-const visualFontStylesheet =
-  'https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-kr@5.3.0/index.css';
-const allowedExternalHosts = new Set(['cdn.jsdelivr.net']);
+const visualFontDirectory = dirname(fileURLToPath(import.meta.resolve('@fontsource-variable/noto-sans-kr')));
+const visualFontPrefix = '/__zdp-visual-font/';
 
 const visualCases = [
   {
@@ -117,10 +117,7 @@ try {
 
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
-    const localRequest = url.protocol === 'http:' && url.hostname === '127.0.0.1';
-    const pinnedFontRequest = url.protocol === 'https:' && allowedExternalHosts.has(url.hostname);
-
-    if (localRequest || pinnedFontRequest || url.protocol === 'data:' || url.protocol === 'blob:') {
+    if (url.origin === server.url || url.protocol === 'data:' || url.protocol === 'blob:') {
       await route.continue();
       return;
     }
@@ -206,7 +203,7 @@ async function openStory(page, baseUrl, storyId) {
 
   await page.goto(url.toString(), { waitUntil: 'domcontentloaded' });
   await page.locator('#storybook-root').waitFor({ state: 'visible' });
-  await page.addStyleTag({ url: visualFontStylesheet });
+  await page.addStyleTag({ url: new URL(visualFontPrefix + 'index.css', baseUrl).href });
   await page.addStyleTag({
     content: `
       :root,
@@ -414,10 +411,18 @@ async function startStaticServer(directory) {
     try {
       const requestUrl = new URL(request.url ?? '/', 'http://127.0.0.1');
       const requestPath = decodeURIComponent(requestUrl.pathname);
-      const relativePath = requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
-      let absolutePath = resolve(directory, relativePath);
+      const isVisualFont = requestPath.startsWith(visualFontPrefix);
+      const fileRoot = isVisualFont ? visualFontDirectory : directory;
+      const relativePath = isVisualFont
+        ? requestPath.slice(visualFontPrefix.length)
+        : requestPath === '/' ? 'index.html' : requestPath.replace(/^\/+/, '');
+      if (isVisualFont && !/^(?:index\.css|files\/noto-sans-kr-[a-z0-9-]+\.woff2)$/u.test(relativePath)) {
+        response.writeHead(404).end('Not found');
+        return;
+      }
+      let absolutePath = resolve(fileRoot, relativePath);
 
-      if (absolutePath !== directory && !absolutePath.startsWith(`${directory}${sep}`)) {
+      if (absolutePath !== fileRoot && !absolutePath.startsWith(`${fileRoot}${sep}`)) {
         response.writeHead(403).end('Forbidden');
         return;
       }
