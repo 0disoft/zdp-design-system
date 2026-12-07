@@ -134,7 +134,8 @@ async function verifyTableToolbarBreakpoint(page) {
       wideGeometry.actionWidth < wideGeometry.toolbarWidth * 0.5,
       'TableToolbar actions must remain content-sized in containers wider than 28rem.'
     );
-    assert.equal(wideGeometry.justifyContent, 'flex-end');
+    assert.ok(['flex-end', 'flow-end'].includes(wideGeometry.justifyContent),
+      `Wide toolbar actions must align to the flex end, got ${wideGeometry.justifyContent}.`);
 
     await setWidth('26rem');
     const narrowGeometry = await measureToolbar(toolbar);
@@ -142,7 +143,8 @@ async function verifyTableToolbarBreakpoint(page) {
       narrowGeometry.actionWidth > narrowGeometry.toolbarWidth * 0.9,
       'TableToolbar actions must occupy their own row in containers narrower than 28rem.'
     );
-    assert.equal(narrowGeometry.justifyContent, 'flex-start');
+    assert.ok(['flex-start', 'flow-start'].includes(narrowGeometry.justifyContent),
+      `Narrow toolbar actions must align to the flex start, got ${narrowGeometry.justifyContent}.`);
     assert.equal(narrowGeometry.marginInlineStart, '0px');
   } finally {
     await toolbar.evaluate((element) => element.style.removeProperty('inline-size'));

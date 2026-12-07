@@ -194,8 +194,10 @@ stability=contract
       return;
     }
 
-    const activeElement = getZdpActiveElement(rootElement?.ownerDocument ?? document);
-    previousFocusElement = activeElement ?? triggerElement;
+    const ownerDocument = rootElement?.ownerDocument ?? document;
+    const activeElement = getZdpActiveElement(ownerDocument);
+    previousFocusElement = activeElement && activeElement !== ownerDocument.body &&
+      activeElement !== ownerDocument.documentElement ? activeElement : triggerElement;
 
     if (focusIntent === 'first') {
       activeItemId = enabledItems[0]?.id ?? '';

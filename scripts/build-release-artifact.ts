@@ -8,6 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { npmCommand } from './npm-command';
 import { withReleaseArtifactWorkspace } from './release-artifact-workspace';
+import { checkReleaseStarters } from './check-release-starters';
 
 interface PackageManifest {
   readonly name?: unknown;
@@ -151,14 +152,16 @@ async function buildArtifact(gitHead: string, artifactDirectory: string): Promis
 }
 
 const args = process.argv.slice(2);
+const starterRepo = args.length === 2 && args[0] === '--check-starters' && args[1] ? resolve(args[1]) : undefined;
 const checkOnly = args.length === 1 && args[0] === '--check';
 const gitHeadIndex = args.indexOf('--git-head');
 const githubOutputIndex = args.indexOf('--github-output');
 
-if (checkOnly) {
+if (checkOnly || starterRepo) {
   const checkDirectory = await mkdtemp(join(tmpdir(), 'zdp-release-artifact-check-'));
   try {
-    await buildArtifact(checkGitHead, checkDirectory);
+    const { tarball, manifest } = await buildArtifact(checkGitHead, checkDirectory);
+    if (starterRepo) await checkReleaseStarters(starterRepo, checkDirectory, tarball, manifest);
     console.log('Release artifact check passed.');
   } finally {
     await rm(checkDirectory, { recursive: true, force: true });

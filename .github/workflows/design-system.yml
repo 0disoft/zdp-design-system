@@ -440,6 +440,10 @@ jobs:
         run: |
           bun run ssr:hydration:check
           bun run browser:check
+      - name: Install Playwright WebKit
+        run: node node_modules/playwright-core/cli.js install --with-deps webkit
+      - name: Verify critical overlays in WebKit
+        run: bun run browser:webkit:check
 
   check:
     name: check

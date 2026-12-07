@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.70.0
+
+- Restore focus to the action menu trigger when WebKit leaves focus on the document after a pointer click.
+- Check keyboard navigation, dismissal, and focus restoration for critical overlays in WebKit.
+- Verify the release tarball with generated Astro and SvelteKit starters, including production builds and browser smoke tests.
+
 ## 0.69.0
 
 - Add CursorPagination for lists without a total page count, with keyboard focus preserved during loading and retry.

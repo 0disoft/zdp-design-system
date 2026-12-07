@@ -8,6 +8,8 @@
 | --- | --- |
 | tokens, CSS, components, stories, preview, fixtures, package readiness | `bun run check` |
 | browser accessibility semantics, responsive geometry, forced colors, and keyboard focus order | `bun run browser:check` |
+| WebKit Menu, nested Menu/Popover, Dialog/Sheet, and Combobox focus and keyboard behavior | `node node_modules/playwright-core/cli.js install webkit` once, then `bun run browser:webkit:check` (also in the existing browser CI job) |
+| Release artifact in generated Astro and SvelteKit starters | `bun run package:build`, then `bun run release:starters:check -- <path-to-zdp-web-starters>` |
 | shared field/action geometry, indicator source and inset, nested light/dark themes, LTR/RTL, form/Combobox behavior, viewport flip/shift, long lists, resize and scroll anchoring | `bun run browser:controls:check` |
 | field focus rings at clipping boundaries, four painted edges, light/dark themes, LTR/RTL, desktop/mobile, and Windows forced colors | `bun run browser:field-focus:check` |
 | Menu browser keyboard, dismissal, focus, viewport flip/shift, transformed/paint clipping ancestors, logical alignment, long menus, resize, and scroll anchoring | `bun run browser:menu:check` |
@@ -24,6 +26,16 @@
 `zdp_design_system_install_frozen` is needed only when dependencies are missing or package metadata changes require dependency installation. Publish dry-run and public publish intents remain gated by explicit release approval and network access.
 
 Package-size enforcement is a CI guard that runs after package verification has already built `dist`. `scripts/check-package-size.ts` packs that exact working-tree surface, enforces `.github/package-size-budget.json`, and emits Markdown plus JSON evidence. It first compares with the published package at the same version and falls back to the latest published version. Registry or baseline failure never disables the absolute limits unless `baseline.required` is explicitly enabled.
+
+## Release Artifact In Web Starters
+
+Before tagging a release, run `release:starters:check` with a trusted local checkout of
+`zdp-web-starters`, Node.js 24, npm, Bun compatible with the starter lockfile (verified with 1.4.5), and Chrome. The check uses the same artifact
+builder as npm publishing. It generates both starter apps in a temporary directory,
+installs that tarball through npm for Astro and Bun for SvelteKit, then runs their
+production builds (including type checks) and browser smoke tests. The starter
+checkout keeps its original manifests and lockfiles. This preflight needs the private
+starter checkout. The design system's standard CI jobs need only this repository.
 
 ## Source Of Truth Checks
 

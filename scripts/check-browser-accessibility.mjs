@@ -6,7 +6,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { chromium } from 'playwright-core';
+import { verifyWebKitOverlays } from './browser/check-webkit-overlays.mjs';
+import { chromium, webkit } from 'playwright-core';
 import { createServer } from 'vite';
 import { verifySplitCallbackFailures, verifySplitInitializationRollback, verifySplitPointerOwnership, verifySplitReentrantCallbacks } from './browser/check-split-pointer.mjs';
 import { verifySplitDefaultSizeContracts } from './browser/check-split-defaults.mjs';
@@ -74,6 +75,7 @@ const server = await createServer({
   }
 });
 
+const checkWebKit = process.argv.includes('--webkit-overlays');
 let browser;
 
 try {
@@ -81,8 +83,8 @@ try {
   const address = server.httpServer?.address();
   assert.ok(address && typeof address === 'object', 'Vite browser fixture server must expose a listening address.');
 
-  browser = await chromium.launch({
-    channel: process.env.ZDP_BROWSER_CHANNEL ?? 'chrome',
+  browser = await (checkWebKit ? webkit : chromium).launch({
+    ...(checkWebKit ? {} : { channel: process.env.ZDP_BROWSER_CHANNEL ?? 'chrome' }),
     headless: true,
     timeout: 30_000
   });
@@ -134,7 +136,9 @@ try {
     };
   });
 
-  if (process.argv.includes('--field-focus')) {
+  if (checkWebKit) {
+    await verifyWebKitOverlays(page);
+  } else if (process.argv.includes('--field-focus')) {
     await verifyFieldFocusContracts(page);
   } else if (process.argv.includes('--floating')) {
     await verifyMenuGeometryContracts(page);
@@ -289,7 +293,7 @@ try {
   await verifyPageGutterContracts(page, baseUrl);
 
   }
-  console.log('Design system browser accessibility check passed.');
+  console.log(`Design system ${checkWebKit ? 'WebKit overlay' : 'browser accessibility'} check passed.`);
 } finally {
   await browser?.close();
   await server.close();
