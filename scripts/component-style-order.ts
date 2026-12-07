@@ -11,7 +11,7 @@ const componentStyleOrder = [
   'Divider', 'ThemeToggle', 'LocaleSwitcher', 'TextScaleControl', 'Field', 'HelpText',
   'Label', 'Input', 'Textarea', 'ErrorText', 'Checkbox', 'Radio', 'Switch', 'Select',
   'Combobox', 'CommandField', 'Callout', 'Toast', 'StatusToast', 'Progress', 'Spinner',
-  'Skeleton', 'Breadcrumb', 'Pagination', 'Table', 'SortHeader', 'TableToolbar',
+  'Skeleton', 'Breadcrumb', 'Pagination', 'CursorPagination', 'Table', 'SortHeader', 'TableToolbar',
   'KeyValue', 'EmptyState', 'Tabs', 'CodeBlock', 'TermTrigger', 'TermSheet', 'Sheet',
   'Dialog', 'Surface', 'ShareDock', 'AdSlot', 'ResizableSplitPane'
 ] as const;

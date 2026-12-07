@@ -39,6 +39,7 @@ This file is generated from `scripts/public-surface.ts`. Do not edit it directly
 | `zdp-design-system/components/CommandField` | `./dist/components/CommandField.svelte` | `./dist/components/CommandField.svelte.d.ts` | `src/lib/components/CommandField.svelte` |
 | `zdp-design-system/components/ConfirmAction` | `./dist/components/ConfirmAction.svelte` | `./dist/components/ConfirmAction.svelte.d.ts` | `src/lib/components/ConfirmAction.svelte` |
 | `zdp-design-system/components/Container` | `./dist/components/Container.svelte` | `./dist/components/Container.svelte.d.ts` | `src/lib/components/Container.svelte` |
+| `zdp-design-system/components/CursorPagination` | `./dist/components/CursorPagination.svelte` | `./dist/components/CursorPagination.svelte.d.ts` | `src/lib/components/CursorPagination.svelte` |
 | `zdp-design-system/components/Dialog` | `./dist/components/Dialog.svelte` | `./dist/components/Dialog.svelte.d.ts` | `src/lib/components/Dialog.svelte` |
 | `zdp-design-system/components/Disclosure` | `./dist/components/Disclosure.svelte` | `./dist/components/Disclosure.svelte.d.ts` | `src/lib/components/Disclosure.svelte` |
 | `zdp-design-system/components/Divider` | `./dist/components/Divider.svelte` | `./dist/components/Divider.svelte.d.ts` | `src/lib/components/Divider.svelte` |

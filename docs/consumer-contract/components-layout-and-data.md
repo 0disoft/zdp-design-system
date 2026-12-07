@@ -20,6 +20,8 @@ Table은 표 형식 정보의 native table, caption, row/column header, horizont
 Table은 가용 폭에 맞추고 36rem 이하의 컨테이너에서 셀의 줄바꿈을 허용한다. 비교를 위해 열 너비를 유지해야 하는 표는 wrapper 또는 부모에서 `--zdp-table-min-inline-size`로 최소 폭을 정하거나 `--zdp-table-cell-white-space`를 `nowrap`으로 설정할 수 있다. Svelte Table은 더 볼 열이 있을 때 화살표를 표시한다. 정적 HTML 표는 브라우저의 가로 스크롤을 사용한다.
 SortHeader와 TableToolbar는 sortable column affordance, 선택 행 액션 자리, 밀도 전환 표면만 제공하며 `aria-sort`, 실제 정렬 계산, 선택 상태, 필터, 권한, 데이터 로딩 판단은 소비 앱이 계속 소유한다. `aria-sort`는 SortHeader 버튼이 아니라 owning `th` 또는 columnheader에 둔다.
 
+서버 페이지 목록 예제는 Storybook의 **Cursor Table**에서 실행할 수 있다. 서버가 반환한 현재 페이지의 행만 렌더링하고, 다음 페이지와 정렬은 각각 별도 요청으로 처리한다. 예제에서는 성공한 페이지 이동이나 정렬 변경 시 선택을 초기화하고, 실패하면 기존 행·정렬·선택을 유지한다. 여러 페이지의 선택을 유지하는 앱은 안정적인 행 ID로 선택과 선택 건수를 관리하고 적용 범위를 화면에 표시한다.
+
 KeyValue는 용어와 값의 description list 구조와 responsive columns만 제공하며 실제 원장, 보안, 결제, 권한 판단은 소비 앱이 계속 소유한다.
 
 상위 개요와 금지 경계는 [docs/CONSUMER_CONTRACT.md](../CONSUMER_CONTRACT.md)를 따른다.

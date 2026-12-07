@@ -20,6 +20,7 @@ export { default as Combobox } from './components/Combobox.svelte';
 export { default as CommandField } from './components/CommandField.svelte';
 export { default as ConfirmAction } from './components/ConfirmAction.svelte';
 export { default as Container } from './components/Container.svelte';
+export { default as CursorPagination } from './components/CursorPagination.svelte';
 export { default as Dialog } from './components/Dialog.svelte';
 export { default as Disclosure } from './components/Disclosure.svelte';
 export { default as Divider } from './components/Divider.svelte';

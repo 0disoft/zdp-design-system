@@ -4414,6 +4414,51 @@
   background: var(--zdp-color-interaction-pressed);
 }
 
+/* Generated from src/lib/components/CursorPagination.svelte; do not edit directly. */
+.zdp-cursor-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zdp-space-2);
+}
+
+.zdp-cursor-pagination__button {
+  background: var(--zdp-color-surface-panel);
+  border: var(--zdp-control-border-width) solid var(--zdp-color-line-strong);
+  border-radius: var(--zdp-control-radius);
+  color: var(--zdp-color-ink-strong);
+  cursor: pointer;
+  font: inherit;
+  min-block-size: var(--zdp-control-height-md);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding-inline: var(--zdp-control-padding-md);
+  user-select: none;
+}
+
+.zdp-cursor-pagination__button:hover:not([aria-disabled='true']) {
+  background: var(--zdp-color-surface-raised);
+}
+
+.zdp-cursor-pagination__button[aria-disabled='true'] {
+  color: var(--zdp-color-ink-muted);
+  cursor: default;
+}
+
+.zdp-cursor-pagination__button:focus-visible {
+  outline: var(--zdp-control-focus-outline-width) solid var(--zdp-color-focus-surface);
+  outline-offset: var(--zdp-control-focus-outline-offset);
+}
+
+.zdp-cursor-pagination__status {
+  color: var(--zdp-color-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.zdp-cursor-pagination__status:empty {
+  position: absolute;
+}
+
 /* Generated from src/lib/components/Table.svelte; do not edit directly. */
 .zdp-table-wrap {
   background: var(--zdp-color-surface-panel);

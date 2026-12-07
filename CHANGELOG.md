@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.69.0
+
+- Add CursorPagination for lists without a total page count, with keyboard focus preserved during loading and retry.
+- Add an interactive server-page table example with sorting, page-scoped selection, and retry.
+
 ## 0.68.0
 
 - Reuse Storybook visual baselines for the same pull request base and capture them with a locally served Korean test font.

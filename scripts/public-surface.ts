@@ -52,6 +52,7 @@ export const publicComponents: readonly PublicComponent[] = Object.freeze([
   { name: 'CommandField', fileName: 'CommandField.svelte' },
   { name: 'ConfirmAction', fileName: 'ConfirmAction.svelte' },
   { name: 'Container', fileName: 'Container.svelte' },
+  { name: 'CursorPagination', fileName: 'CursorPagination.svelte' },
   { name: 'Dialog', fileName: 'Dialog.svelte' },
   { name: 'Disclosure', fileName: 'Disclosure.svelte' },
   { name: 'Divider', fileName: 'Divider.svelte' },
