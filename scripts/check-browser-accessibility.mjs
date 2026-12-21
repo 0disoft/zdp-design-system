@@ -12,6 +12,7 @@ import { createServer } from 'vite';
 import { verifySplitCallbackFailures, verifySplitInitializationRollback, verifySplitPointerOwnership, verifySplitReentrantCallbacks } from './browser/check-split-pointer.mjs';
 import { verifySplitDefaultSizeContracts } from './browser/check-split-defaults.mjs';
 import { verifyFoundationAndFormContracts, verifyProgressRangeContracts } from './browser/check-foundation-and-forms.mjs';
+import { verifyFormActions } from './browser/check-form-actions.mjs';
 import { verifyAsyncSelectResetContracts, verifyFormResetContracts, verifyNativeInputContracts } from './browser/check-native-inputs.mjs';
 import { verifyComboboxEditingContracts, verifyComboboxSelectionContracts } from './browser/check-combobox-selection.mjs';
 import { verifyChangingConfirmDurationContracts, verifyConfirmCompositionContracts, verifyConfirmDurationContracts, verifyConfirmRepeatContracts, verifyConfirmSlideThresholdContracts, verifyTouchConfirmContracts, verifyCopyLifecycleContracts } from './browser/check-action-lifecycles.mjs';
@@ -138,6 +139,8 @@ try {
 
   if (checkWebKit) {
     await verifyWebKitOverlays(page);
+  } else if (process.argv.includes('--form-actions')) {
+    await verifyFormActions(page);
   } else if (process.argv.includes('--field-focus')) {
     await verifyFieldFocusContracts(page);
   } else if (process.argv.includes('--floating')) {
@@ -203,6 +206,7 @@ try {
     await verifyActionForm(page);
     await verifyControlConsistency(page);
     await verifyNativeInputContracts(page);
+    await verifyFormActions(page);
     await verifyComboboxSelectionContracts(page);
     await verifyComboboxEditingContracts(page);
     await verifyCommandFieldContracts(page);
@@ -231,6 +235,7 @@ try {
   await verifySplitInitializationRollback(page);
   await verifySplitCallbackFailures(page);
   await verifyNativeInputContracts(page);
+  await verifyFormActions(page);
   await verifyFormResetContracts(page);
   await verifyFormResetBatching(page);
   await verifyShadowFormResetContracts(page);

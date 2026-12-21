@@ -1,6 +1,7 @@
 <script lang="ts">
   import ConfirmPendingFixture from './ConfirmPendingFixture.svelte';
   import SplitDefaultsFixture from './SplitDefaultsFixture.svelte';
+  import FormActionFixture from './FormActionFixture.svelte';
   import ActionFixture from './ActionFixture.svelte';
   import ButtonLoadingFixture from './ButtonLoadingFixture.svelte';
   import IconButtonLoadingFixture from './IconButtonLoadingFixture.svelte';
@@ -915,6 +916,7 @@
   <ShadowFormResetFixture />
   <ReassociatedFormFixture />
   <FilteredComboboxFixture />
+  <FormActionFixture />
   <ActionFixture />
   <ButtonLoadingFixture />
   <IconButtonLoadingFixture />

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+
+export async function verifyFormActions(page) {
+  const root = page.getByTestId('profile-action');
+  const form = root.locator('form');
+  const input = root.getByRole('textbox', { name: 'Profile name' });
+  const region = root.getByRole('combobox');
+  const button = name => root.getByRole('button', { name });
+  const save = button('Save profile');
+  const state = () => root.locator('output').textContent();
+  const warned = () => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+
+  assert.equal(await save.isDisabled(), true);
+  assert.equal(await warned(), false);
+  const external = root.getByRole('textbox', { name: 'External profile field' });
+  await external.fill('other');
+  assert.equal(await save.isEnabled(), true);
+  await external.fill('');
+  assert.equal(await save.isDisabled(), true);
+  await input.fill('taken');
+  assert.equal(await warned(), true);
+  await save.click();
+  assert.equal(await region.evaluate(node => node.matches(':invalid')), true);
+  assert.equal(await state(), '0:ready:');
+  await region.selectOption('east');
+  await save.click();
+  await root.getByText('Name already taken').waitFor();
+  assert.equal(await input.evaluate(node => node === document.activeElement), true);
+  assert.equal(await input.getAttribute('aria-errormessage'), 'profile-name-error');
+  await input.fill('slow');
+  assert.equal(await input.getAttribute('aria-invalid'), null);
+  await input.press('Enter');
+  assert.equal(await state(), '0:checking:');
+  await input.fill('fresh');
+  await button('Finish validation').click();
+  assert.equal(await state(), '0:ready:');
+  assert.equal(await root.getByText('Old result').count(), 0);
+  await input.evaluate(node => {
+    node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    node.form.requestSubmit();
+    node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+  });
+  assert.equal(await state(), '0:ready:');
+  await button('Reset profile').click();
+  await root.getByText('0:blocked:', { exact: true }).waitFor();
+  assert.equal(await save.isDisabled(), true);
+  await region.selectOption('east');
+  await input.evaluate(node => { node.value = 'delay'; });
+  await form.evaluate(node => node.requestSubmit());
+  assert.equal(await state(), '1:pending:delay');
+  await input.fill('edited');
+  await button('Finish save').click();
+  assert.equal(await state(), '1:ready:delay');
+  await input.fill('delay');
+  assert.equal(await save.isDisabled(), true);
+  assert.equal(await warned(), false);
+  await input.fill('lost');
+  await save.click();
+  assert.equal(await state(), '2:unknown:failed');
+  await form.evaluate(node => node.requestSubmit());
+  assert.equal(await state(), '2:unknown:failed');
+  await button('Verify result').click();
+  assert.equal(await state(), '2:blocked:failed');
+  assert.equal(await warned(), false);
+}

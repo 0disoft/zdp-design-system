@@ -132,3 +132,50 @@ Input과 Textarea의 `readonly` 상태는 제출과 포커스를 유지하는 �
 - 이동을 시작하면 redirecting을 반환한다. pageshow로 복귀하거나 이동 실패가 확인되면 세션을 다시 확인하고 returned()를 호출한다. 일반 refresh로 이동 잠금은 풀리지 않는다. 제한 요청에는 { retryAt }으로 재시도 가능한 절대 시각을 밀리초로 전달한다. 기한이 지나면 조건만 재평가한다.
 - 기본 제한 시간은 30초다. timeoutMs는 1부터 2147483647까지의 정수다. cancel()은 신호를 중단한다. run 호출부는 예외와 취소(AbortError), 시간 초과(TimeoutError)를 처리한다. 읽기 실패는 error, 쓰기 예외는 unknown이다. dispose()는 남은 타이머와 요청을 중단하며 진행 중인 run은 undefined로 끝난다. 외부 작업을 취소하거나 되돌리는 기능은 없다. 콜백 안에서 화면에 쓰기 전 signal.throwIfAborted()와 대상 일치 여부를 확인한다.
 - 결과가 불확실하면 unknown으로 두고 별도 확인 버튼을 제공한다. 원래 실행을 조회해 resolve('confirmed'), resolve('notApplied'), resolve('inconclusive') 중 하나를 전달한다. 마지막 경우는 잠금을 유지한다. 새 화면에서도 확인할 작업이 남으면 unresolved를 true로 시작한다. 실행 ID 보관과 복구, 서버 중복 방지는 소비 앱이 담당한다.
+
+## 입력 검증과 변경된 값만 저장하기
+
+`createZdpForm`은 한 폼의 제출과 실행 상태를 함께 관리한다. 같은 폼에 별도의 전송 처리기를 중복 등록하지 않는다. 브라우저가 필수값, 이메일, 패턴과 선택 조건을 검사한 뒤 validate를 실행한다. 필드 이름을 키로 하는 오류 객체가 비었을 때만 submit을 호출한다.
+
+```svelte
+<script lang="ts">
+  import { Button, ErrorText, Input, createZdpForm } from 'zdp-design-system';
+
+  let { checkName, save, notify } = $props<{
+    checkName: (name: string, signal: AbortSignal) => Promise<boolean>;
+    save: (values: FormData, signal: AbortSignal) => Promise<'success' | 'error' | 'unknown'>;
+    notify: (error: unknown) => void;
+  }>();
+  const profile = createZdpForm({
+    effect: 'write',
+    changesOnly: true,
+    warnOnLeave: true,
+    async validate(data, signal) {
+      const errors: Record<string, string> = {};
+      if (!await checkName(String(data.get('username')), signal)) {
+        errors.username = '이미 사용 중인 이름이에요.';
+      }
+      return errors;
+    },
+    submit: save,
+    onError: notify
+  });
+  const attach = profile.attach;
+</script>
+
+<form use:attach>
+  <Input name="username" ariaLabel="사용자 이름" autocomplete="username" required
+    invalid={!!$profile.errors.username} errorMessageId="username-error" />
+  {#if $profile.errors.username}
+    <ErrorText id="username-error">{$profile.errors.username}</ErrorText>
+  {/if}
+  <Button type="submit" disabled={$profile.disabled} loading={$profile.busy}>
+    {$profile.validating ? '확인 중…' : $profile.busy ? '저장 중…' : '저장'}
+  </Button>
+</form>
+```
+
+- 설정 폼에서 changesOnly를 켜면 최초 연결 당시 값이나 마지막 저장 성공 시 제출한 값과 달라야 실행할 수 있다. 데이터를 늦게 불러온 경우 DOM 갱신 뒤 markClean()으로 기준을 정한다. 입력이 바뀌면 해당 필드의 오류만 지우고 진행 중인 검증을 취소한다. 검증 중에는 입력을 비활성화하지 않는다. 비활성 필드는 FormData에서 제외된다.
+- 로그인은 changesOnly를 끈 기본값으로 둔다. 입력에 name과 autocomplete를 지정한다. 현재 DOM 값을 제출 직전에 다시 읽는다. 필드 이름에 맞춰 invalid와 errorMessageId를 연결한다. 서비스가 권한이나 값을 코드로 바꾸면 화면 반영 후 refresh()를 호출한다.
+- 검증은 제출 시 한 번 실행한다. 입력 순서상 첫 오류로 포커스를 옮긴다. 한글 조합 중에는 제출하지 않는다. 일반 버튼과 동일하게 submit의 결과를 구분하고, unknown이면 별도 조회로 원래 처리 여부를 확인한 뒤 resolve를 호출한다. 네트워크 예외는 onError에서 안내한다.
+- warnOnLeave는 미저장 편집 또는 미확정 전송이 있을 때 브라우저의 이탈 확인을 요청한다. 브라우저가 경고를 생략할 수 있고 앱 내부 라우팅은 별개다. 내부 이동은 앱에서 dirty, pending, unknown을 확인한다. 원래 폼이 제거되면 상태를 폐기하므로 새 화면에는 새 인스턴스를 사용한다.

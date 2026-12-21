@@ -76,7 +76,7 @@ interface FormResetBatch {
 const resetBatches = new WeakMap<Event, FormResetBatch>();
 
 /** Wait for native reset once per event, while keeping each control cancellable. */
-function afterFormReset(event: Event, callback: () => void): () => void {
+export function afterFormReset(event: Event, callback: () => void): () => void {
   let batch = resetBatches.get(event);
   if (!batch) {
     const callbacks = new Set<() => void>();

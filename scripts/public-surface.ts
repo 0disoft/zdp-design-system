@@ -114,6 +114,11 @@ export const publicModules: readonly PublicModule[] = Object.freeze([
     values: ['createZdpAction'],
     types: ['ZdpAction', 'ZdpActionOptions', 'ZdpActionResult', 'ZdpActionSnapshot', 'ZdpActionState']
   },
+  {
+    source: './form',
+    values: ['createZdpForm'],
+    types: ['ZdpForm', 'ZdpFormOptions', 'ZdpFormSnapshot']
+  },
   { source: './combobox', types: ['ZdpComboboxOption', 'ZdpComboboxSize'] },
   { source: './command', types: ['ZdpCommandFieldSize', 'ZdpCommandFieldType'] },
   { source: './input', types: ['ZdpInputType'] },
@@ -224,6 +229,7 @@ export const publicRuntimeModuleNames = Object.freeze([
   'action',
   'brand-assets',
   'credit-assets',
+  'form',
   'preferences',
   'shortcuts',
   'split-pane',
