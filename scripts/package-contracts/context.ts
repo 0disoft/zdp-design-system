@@ -71,6 +71,7 @@ const expectedDistArtifactFiles = [
 ] as const;
 
 const runtimeArtifactPaths = [
+  'dist/action.js',
   'dist/brand-assets.js',
   'dist/credit-assets.js',
   'dist/preferences.js',

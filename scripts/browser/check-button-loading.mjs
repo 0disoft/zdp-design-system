@@ -142,3 +142,36 @@ export async function verifyButtonLoadingContracts(page, { icon = false } = {}) 
   assert.equal(await root.getByTestId(`${prefix}-resets`).textContent(), '1');
   assert.equal(await input.inputValue(), 'initial');
 }
+
+export async function verifyActionForm(page) {
+  const root = page.getByTestId('action-form');
+  const button = name => root.getByRole('button', { name, exact: true });
+  const save = button('Save action');
+  const icon = button('Save with icon');
+  const output = root.locator('output');
+  assert.equal(await save.isDisabled(), true);
+  assert.equal(await icon.isDisabled(), true);
+  await button('Enable action').click();
+  await save.click();
+  assert.equal(await output.textContent(), '0:ready:');
+  const input = root.getByRole('textbox');
+  await input.fill('value');
+  await save.evaluate(node => { node.click(); node.form.requestSubmit(); });
+  await input.press('Enter');
+  assert.equal(await output.textContent(), '1:pending:save');
+  assert.equal(await icon.getAttribute('aria-busy'), 'true');
+  await button('Start redirect').click();
+  await root.getByText('1:redirecting:save', { exact: true }).waitFor();
+  assert.equal(await save.isDisabled(), true);
+  await button('Return to form').click();
+  await input.press('Enter');
+  assert.equal(await output.textContent(), '2:pending:save');
+  await button('Start redirect').click();
+  await root.getByText('2:redirecting:save', { exact: true }).waitFor();
+  await button('Return to form').click();
+  await icon.click();
+  assert.equal(await output.textContent(), '3:pending:icon');
+  await button('Start redirect').click();
+  await root.getByText('3:redirecting:icon', { exact: true }).waitFor();
+  await button('Return to form').click();
+}

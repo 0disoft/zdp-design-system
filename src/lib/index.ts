@@ -74,6 +74,14 @@ export { default as Tooltip } from './components/Tooltip.svelte';
 export { default as Toast } from './components/Toast.svelte';
 export { default as Toolbar } from './components/Toolbar.svelte';
 export { default as VisuallyHidden } from './components/VisuallyHidden.svelte';
+export { createZdpAction } from './action.js';
+export type {
+  ZdpAction,
+  ZdpActionOptions,
+  ZdpActionResult,
+  ZdpActionSnapshot,
+  ZdpActionState
+} from './action.js';
 export type { ZdpComboboxOption, ZdpComboboxSize } from './combobox.js';
 export type { ZdpCommandFieldSize, ZdpCommandFieldType } from './command.js';
 export type { ZdpInputType } from './input.js';

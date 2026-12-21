@@ -88,3 +88,47 @@ Switch도 `describedBy` id 배열과 `errorMessageId`를 통해 invalid 상태�
 Input과 Textarea의 `readonly` 상태는 제출과 포커스를 유지하는 읽기 전용 값에 사용한다. 권한 때문에 값을 바꾸면 안 되는지, 단순히 고정 식별자를 보여주는지는 소비 앱이 결정한다. Input은 문자열 `value`가 소유하는 text·search·email·password·url·tel·number·date·time·datetime-local·month·week만 허용한다. checked 상태는 Checkbox·Radio, FileList는 native file input, hidden form transport는 native hidden input이 각각 소유한다. CommandField의 type은 search 또는 text만 허용한다.
 
 상위 개요와 금지 경계는 [docs/CONSUMER_CONTRACT.md](../CONSUMER_CONTRACT.md)를 따른다.
+
+
+## 비동기 버튼과 폼
+
+같은 작업을 시작하는 버튼은 `createZdpAction` 하나를 공유한다. 인스턴스는 화면의 작업 대상마다 만들고 컴포넌트를 제거할 때 해제한다. 폼에서는 클릭과 Enter 모두 제출 처리기를 거친다. 버튼 클릭에서 같은 요청을 다시 보내지 않는다.
+
+```svelte
+<script lang="ts">
+  import { onDestroy } from 'svelte';
+  import { Button, createZdpAction } from 'zdp-design-system';
+
+  let { save, canSave, reportFailure } = $props<{
+    save: (data: FormData, signal: AbortSignal) => Promise<'success' | 'error' | 'unknown'>;
+    canSave: boolean | undefined;
+    reportFailure: (error: unknown) => void;
+  }>();
+  const action = createZdpAction({ effect: 'write', eligible: () => canSave });
+  onDestroy(action.dispose);
+  $effect(() => { canSave; action.refresh(); });
+
+  async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget, event.submitter);
+    try {
+      await action.run(signal => save(data, signal));
+    } catch (error) {
+      reportFailure(error);
+    }
+  }
+</script>
+
+<form onsubmit={submit}>
+  <input name="title" required />
+  <Button type="submit" disabled={$action.disabled} loading={$action.busy}>
+    {$action.state === 'pending' ? '저장 중…' : '저장'}
+  </Button>
+</form>
+```
+
+- `eligible()`은 동기 함수다. 확인 중은 undefined, 차단은 false, 가능은 true다. 입력값이나 권한이 바뀌면 refresh()를 호출한다. run은 실행 전에 조건을 다시 확인한다. 차단 상태에서 실행하거나 중복 제출하면 콜백을 호출하지 않고 undefined로 끝난다. 독립 버튼은 onclick에서 run을 호출한다.
+- 성공은 success, 미실행이 확인된 거절은 error로 반환한다. 기본값은 두 결과 모두 조건을 다시 계산한다. 단발 작업은 autoRefresh를 false로 지정해 명시적인 refresh 전까지 잠근다. 저장 기준값은 success 반환 전 제출 당시 값으로 갱신한다.
+- 이동을 시작하면 redirecting을 반환한다. pageshow로 복귀하거나 이동 실패가 확인되면 세션을 다시 확인하고 returned()를 호출한다. 일반 refresh로 이동 잠금은 풀리지 않는다. 제한 요청에는 { retryAt }으로 재시도 가능한 절대 시각을 밀리초로 전달한다. 기한이 지나면 조건만 재평가한다.
+- 기본 제한 시간은 30초다. timeoutMs는 1부터 2147483647까지의 정수다. cancel()은 신호를 중단한다. run 호출부는 예외와 취소(AbortError), 시간 초과(TimeoutError)를 처리한다. 읽기 실패는 error, 쓰기 예외는 unknown이다. dispose()는 남은 타이머와 요청을 중단하며 진행 중인 run은 undefined로 끝난다. 외부 작업을 취소하거나 되돌리는 기능은 없다. 콜백 안에서 화면에 쓰기 전 signal.throwIfAborted()와 대상 일치 여부를 확인한다.
+- 결과가 불확실하면 unknown으로 두고 별도 확인 버튼을 제공한다. 원래 실행을 조회해 resolve('confirmed'), resolve('notApplied'), resolve('inconclusive') 중 하나를 전달한다. 마지막 경우는 잠금을 유지한다. 새 화면에서도 확인할 작업이 남으면 unresolved를 true로 시작한다. 실행 ID 보관과 복구, 서버 중복 방지는 소비 앱이 담당한다.
