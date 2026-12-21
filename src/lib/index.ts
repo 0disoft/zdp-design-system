@@ -84,6 +84,15 @@ export type {
 } from './action.js';
 export { createZdpForm } from './form.js';
 export type { ZdpForm, ZdpFormOptions, ZdpFormSnapshot } from './form.js';
+export { createZdpResource, createZdpToastQueue } from './feedback.js';
+export type {
+  ZdpResource,
+  ZdpResourceOptions,
+  ZdpResourceSnapshot,
+  ZdpResourceState,
+  ZdpToastMessages,
+  ZdpToastQueue
+} from './feedback.js';
 export type { ZdpComboboxOption, ZdpComboboxSize } from './combobox.js';
 export type { ZdpCommandFieldSize, ZdpCommandFieldType } from './command.js';
 export type { ZdpInputType } from './input.js';

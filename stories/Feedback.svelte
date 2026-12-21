@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ResourceFeedback from './ResourceFeedback.svelte';
   import LoadingExamples from './LoadingExamples.svelte';
   import AdSlot from '../src/lib/components/AdSlot.svelte';
   import Badge from '../src/lib/components/Badge.svelte';
@@ -122,6 +123,10 @@
         </Surface>
 
         <Surface padding="lg">
+          <ResourceFeedback label="밝은 테마 파일 조회 예제" />
+        </Surface>
+
+        <Surface padding="lg">
           <Stack gap="md">
             <h3 id="feedback-light-ad-title">광고 자리</h3>
             <AdSlot
@@ -216,6 +221,10 @@
 
         <Surface padding="lg">
           <LoadingExamples idPrefix="feedback-dark-progress" />
+        </Surface>
+
+        <Surface padding="lg">
+          <ResourceFeedback label="어두운 테마 파일 조회 예제" />
         </Surface>
 
         <Surface padding="lg">

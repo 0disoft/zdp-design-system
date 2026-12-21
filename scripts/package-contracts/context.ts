@@ -74,6 +74,7 @@ const runtimeArtifactPaths = [
   'dist/action.js',
   'dist/brand-assets.js',
   'dist/credit-assets.js',
+  'dist/feedback.js',
   'dist/form.js',
   'dist/preferences.js',
   'dist/share.js',

@@ -1,6 +1,7 @@
 <script lang="ts">
   import ConfirmPendingFixture from './ConfirmPendingFixture.svelte';
   import SplitDefaultsFixture from './SplitDefaultsFixture.svelte';
+  import ResourceFeedback from '../../../stories/ResourceFeedback.svelte';
   import FormActionFixture from './FormActionFixture.svelte';
   import ActionFixture from './ActionFixture.svelte';
   import ButtonLoadingFixture from './ButtonLoadingFixture.svelte';
@@ -916,6 +917,7 @@
   <ShadowFormResetFixture />
   <ReassociatedFormFixture />
   <FilteredComboboxFixture />
+  <ResourceFeedback />
   <FormActionFixture />
   <ActionFixture />
   <ButtonLoadingFixture />

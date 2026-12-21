@@ -18,6 +18,7 @@ import { verifyComboboxEditingContracts, verifyComboboxSelectionContracts } from
 import { verifyChangingConfirmDurationContracts, verifyConfirmCompositionContracts, verifyConfirmDurationContracts, verifyConfirmRepeatContracts, verifyConfirmSlideThresholdContracts, verifyTouchConfirmContracts, verifyCopyLifecycleContracts } from './browser/check-action-lifecycles.mjs';
 import { verifyEmptyTooltipContracts } from './browser/check-empty-tooltip.mjs';
 import { verifyTooltipLifecycleContracts } from './browser/check-tooltip-lifecycle.mjs';
+import { verifyResourceFeedback } from './browser/check-resource-feedback.mjs';
 import { verifyToastDismissFocusContracts } from './browser/check-toast-focus.mjs';
 import { verifyDisclosureFocusContracts } from './browser/check-disclosure-focus.mjs';
 import { verifyPopoverFocusContracts } from './browser/check-popover-focus.mjs';
@@ -139,6 +140,11 @@ try {
 
   if (checkWebKit) {
     await verifyWebKitOverlays(page);
+  } else if (process.argv.includes('--feedback')) {
+    await verifyResourceFeedback(page);
+    await verifyToastDismissFocusContracts(page);
+    await verifyToastStackOverflowContracts(page);
+    await verifyToastTitleOverflowContracts(page);
   } else if (process.argv.includes('--form-actions')) {
     await verifyFormActions(page);
   } else if (process.argv.includes('--field-focus')) {
@@ -248,6 +254,7 @@ try {
   await verifyPopoverGeometryContracts(page);
   await verifyEmptyTooltipContracts(page);
   await verifyTooltipLifecycleContracts(page);
+  await verifyResourceFeedback(page);
   await verifyToastDismissFocusContracts(page);
   await verifyAsyncSelectResetContracts(page);
   await verifyComboboxSelectionContracts(page);
