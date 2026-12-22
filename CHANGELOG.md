@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.71.0
+
+- Add createZdpAction for shared button and form execution, cancellation, redirects, retry deadlines and uncertain results.
+- Add createZdpResource for refresh and offline states and createZdpToastQueue for timed status notifications.
+- Add createZdpForm for native form validation, cancellable field checks, dirty tracking and unsaved changes.
+
 ## 0.70.0
 
 - Restore focus to the action menu trigger when WebKit leaves focus on the document after a pointer click.
